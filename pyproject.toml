@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evidence-guided-code-repair"
+version = "0.1.0"
+description = "A paired experiment on test-gated repairs of generated Python programs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+egr = "evidence_repair.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

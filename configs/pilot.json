@@ -1,0 +1,12 @@
+{
+  "model_id": "",
+  "task_count": 20,
+  "attempt_cap": 150,
+  "min_interval_seconds": 15,
+  "daily_attempt_limit": 150,
+  "api_timeout_seconds": 60,
+  "suite_timeout_seconds": 15,
+  "temperature": 0.4,
+  "top_p": 0.95,
+  "max_output_tokens": 4096
+}
