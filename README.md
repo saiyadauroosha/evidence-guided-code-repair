@@ -4,10 +4,10 @@ Can an AI fix a Python program without making it worse? This paired experiment
 measures whether a test-based acceptance rule retains useful patches and avoids
 regressions.
 
-**Current status.** The synthetic demo and offline tests have been verified.
-Docker verification is pending because the Docker CLI is unavailable on the
-development Mac. The Gemini pilot has made zero API attempts. The held-out
-evaluation and GitHub publication are pending.
+**Current status.** The synthetic demos, Docker isolation probe, and test suite
+passed locally. The 20 development tasks are prepared. The Gemini pilot is
+awaiting free-tier confirmation and a local key and has made zero API attempts.
+The held-out evaluation and GitHub publication are pending.
 
 Start with the [walkthrough](WALKTHROUGH.md) for a worked example. See
 [architecture](ARCHITECTURE.md) for data and execution boundaries and
@@ -60,8 +60,10 @@ differ. The initial and self-repair arms use fewer requests.
 The project pins [HumanEval+ v0.1.10](https://github.com/evalplus/humanevalplus_release/releases/tag/v0.1.10)
 by SHA-256. The [split](configs/humanevalplus-split.json) fixes 20 development tasks
 and leaves 144 evaluation tasks untouched. Base cases provide feedback and guide
-selection. Plus cases that duplicate base inputs are removed and the remaining
-plus cases are used only after choices are frozen. The local differential grader
+selection. Plus cases that duplicate base inputs are removed. Preparation also
+excludes seven reserved `find_zero` cases whose reference output fails the
+polynomial residual check. Reserved cases are scored only after choices are
+frozen. The local differential grader
 has its own time limits and numeric comparison rules. Its results have a
 different meaning from an official EvalPlus leaderboard score. Passing the
 available or reserved cases is evidence limited to those cases.
@@ -74,7 +76,7 @@ written for this project. No Gemini study results are reported.
 
 ## Future development pilot
 
-The steps below are for when the pilot resumes. The pilot is currently paused.
+The steps below reproduce local preparation or start the pilot once authorized.
 The reserved-case scores from a pilot will describe the development tasks.
 The held-out evaluation uses the 144 separate task IDs.
 
@@ -87,6 +89,9 @@ egr doctor
 egr demo --docker --run-dir runs/synthetic-docker
 egr prepare
 ```
+
+Use the verified data already in `data/humanevalplus-v0.1.10` if it exists. To
+prepare a separate copy, pass a new directory with `--data-dir`.
 
 The optional Docker demo runs the authored fixture sources inside the same
 sandbox used by the pilot and still makes zero Gemini requests. If the dataset

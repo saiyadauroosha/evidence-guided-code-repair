@@ -32,7 +32,11 @@ flowchart LR
    outputs. It writes `available.json` and `reserved.json` with their hashes in
    `manifest.json`. Duplicate inputs within each suite and exact base-input
    duplicates in the plus suite are removed. The prepared files omit reference
-   source.
+   source. The polynomial-root oracle uses `math.fsum` to give consistent
+   summation across supported host Python versions. When the reference returns a
+   root that fails this oracle on a reserved case, preparation excludes the case
+   and logs the count by task in the manifest. Preparation verified 241 available
+   and 16,810 reserved cases, with seven reserved `HumanEval/32` exclusions.
 2. **Select.** `egr run` reads available cases and verifies the prepared-data
    manifest. The initial and resample prompts contain the specification and
    entry point. Repair prompts add the initial source and bounded available
@@ -101,7 +105,8 @@ time, and removes the container when execution ends. Candidate output is
 decoded as plain data. Answer keys stay on the host. One process evaluates
 each suite, so mutable program state can affect subsequent cases. Timeouts
 are suite-level. Docker isolation depends on the local daemon and its host
-security. The Docker end-to-end check remains pending.
+security. The local Docker isolation probe, integration test, and synthetic
+Docker demo passed.
 
 The live command requires explicit free-tier confirmation and an exact model
 ID in the saved config. The key is read from the ignored local `.env` and sent

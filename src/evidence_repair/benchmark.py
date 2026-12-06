@@ -85,7 +85,8 @@ def case_status(case, outcome, entry, atol):
         if entry == "find_zero":
             if type(actual) not in (int, float) or not math.isfinite(actual):
                 return "fail"
-            residual = sum(coef * actual ** i for i, coef in enumerate(case["args"][0]))
+            # Explicit summation keeps case selection consistent across host Python versions.
+            residual = math.fsum(coef * actual ** i for i, coef in enumerate(case["args"][0]))
             passed = abs(residual) <= atol
         else:
             passed = matches(actual, unpack(case["expected"]), atol)
@@ -94,19 +95,26 @@ def case_status(case, outcome, entry, atol):
         return "execution_error"
 
 
-def materialize(runner, row, args):
+def materialize(runner, row, args, *, reserved=False):
     task = row["task_id"]
     entry = row["entry_point"]
     run = runner.execute(row["prompt"] + row["canonical_solution"], entry, args)
     if run.error or len(run.outcomes) != len(args) or not args:
         raise ValueError(f"Could not prepare reference outputs for {task} ({run.error or 'case count'})")
-    prepared = []
+    prepared, exclusions = [], 0
     for arguments, outcome in zip(args, run.outcomes):
         case = {"args": arguments, "expected": outcome.get("value")}
-        if case_status(case, outcome, entry, row["atol"]) != "pass":
+        status = case_status(case, outcome, entry, row["atol"])
+        # A reserved root case needs a valid reference witness for this oracle.
+        if reserved and entry == "find_zero" and status == "fail":
+            exclusions += 1
+            continue
+        if status != "pass":
             raise ValueError(f"Reference output failed oracle validation for {task}")
         prepared.append(case)
-    return prepared
+    if not prepared:
+        raise ValueError(f"No valid reference cases for {task}")
+    return prepared, exclusions
 
 
 def prepare(runner, archive_path, out: Path):
@@ -122,18 +130,23 @@ def prepare(runner, archive_path, out: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=".egr-data-", dir=out.parent))
     try:
-        visible, reserved = {}, {}
+        visible, reserved, reserved_exclusions = {}, {}, {}
         for task in DEVELOPMENT_IDS:
             row = rows[task]
             base = distinct_cases(row["base_input"])
             plus = distinct_cases(row["plus_input"], base)
+            available_cases, _ = materialize(runner, row, base)
+            reserved_cases, exclusions = materialize(runner, row, plus, reserved=True)
             visible[task] = {
                 "task_id": task, "prompt": row["prompt"], "entry": row["entry_point"],
-                "atol": row["atol"], "cases": materialize(runner, row, base),
+                "atol": row["atol"], "cases": available_cases,
             }
-            reserved[task] = {"cases": materialize(runner, row, plus)}
+            reserved[task] = {"cases": reserved_cases}
+            if exclusions:
+                reserved_exclusions[task] = exclusions
         manifest = {"dataset": DATASET, "archive_sha256": ARCHIVE_SHA256,
-                    "split": "development", "task_ids": list(DEVELOPMENT_IDS), "image": sandbox}
+                    "split": "development", "task_ids": list(DEVELOPMENT_IDS), "image": sandbox,
+                    "reserved_oracle_exclusions": reserved_exclusions}
         for name, value in (("available", visible), ("reserved", reserved)):
             payload = encoded(value)
             (tmp / f"{name}.json").write_bytes(payload)

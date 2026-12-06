@@ -128,7 +128,7 @@ class DockerSandbox:
             data = json.loads(raw) if not error else {}
         except (ValueError, UnicodeError):
             data = {}
-        if (data.get("uid"), data.get("interfaces"), data.get("no_new_privileges")) != (65534, ["lo"], True):
+        if (data.get("uid"), data.get("active_interfaces"), data.get("no_new_privileges")) != (65534, ["lo"], True):
             raise IsolationError("The container isolation probe failed")
         return {"image": IMAGE, "image_id": self.image_id, "python": data["python"]}
 

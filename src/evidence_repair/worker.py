@@ -2,6 +2,7 @@
 
 import json
 import os
+import socket
 import sys
 from pathlib import Path
 
@@ -23,9 +24,12 @@ def pack(value: Any):
 def main():
     job = json.load(sys.stdin)
     if job.get("probe"):
+        # Linux can create inactive tunnel devices even in an isolated namespace.
+        active = [name for _, name in socket.if_nameindex()
+                  if int(Path("/sys/class/net", name, "flags").read_text(), 16) & 1]
         print(json.dumps({
             "uid": os.getuid(),
-            "interfaces": sorted(p.name for p in Path("/sys/class/net").iterdir()),
+            "active_interfaces": sorted(active),
             "python": '.'.join(map(str, sys.version_info[:3])),
             "no_new_privileges": "NoNewPrivs:\t1" in Path("/proc/self/status").read_text(),
         }))

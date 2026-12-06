@@ -4,12 +4,14 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import Mock
 
 from evidence_repair.benchmark import (
-    DEVELOPMENT_IDS, EVALUATION_IDS, archive_rows, case_status, distinct_cases, unpack,
+    DEVELOPMENT_IDS, EVALUATION_IDS, archive_rows, case_status, distinct_cases, materialize, unpack,
 )
 from evidence_repair.gemini import Reply
 from evidence_repair.protocol import choose_resample, extract_code, feedback_for, gate, prompt_for
+from evidence_repair.sandbox import Execution
 from evidence_repair.settings import Settings, local_key
 from evidence_repair.store import Pause, Store
 from evidence_repair.worker import pack
@@ -32,6 +34,8 @@ class BenchmarkTests(unittest.TestCase):
         root = {"args": [[-1, 0, 1]], "expected": -1}
         self.assertEqual(case_status(root, {"value": 1}, "find_zero", 1e-6), "pass")
         self.assertEqual(case_status(root, {"value": 0}, "find_zero", 1e-6), "fail")
+        cancellation = {"args": [[1e16, 1, -1e16]]}
+        self.assertEqual(case_status(cancellation, {"value": 1}, "find_zero", 1e-6), "fail")
         self.assertEqual(case_status(root, {"error": True}, "find_zero", 1e-6), "execution_error")
         self.assertEqual(case_status(root, {"value": {"kind": "untrusted", "items": []}},
                                      "find_zero", 1e-6), "execution_error")
@@ -39,6 +43,18 @@ class BenchmarkTests(unittest.TestCase):
     def test_rejects_archive_mismatch(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             archive_rows(b"tampered input")
+
+    def test_only_reserved_root_cases_can_be_excluded_for_reference_residual(self):
+        runner = Mock()
+        runner.execute.return_value = Execution([{"value": 1}, {"value": 0}], 0.0)
+        row = {"task_id": "fixture", "entry_point": "find_zero", "prompt": "",
+               "canonical_solution": "", "atol": 1e-6}
+        args = [[[-1, 1]], [[-2, 1]]]
+        cases, exclusions = materialize(runner, row, args, reserved=True)
+        self.assertEqual(cases, [{"args": args[0], "expected": 1}])
+        self.assertEqual(exclusions, 1)
+        with self.assertRaisesRegex(ValueError, "oracle validation"):
+            materialize(runner, row, args)
 
     @unittest.skipUnless(os.environ.get("EGR_TEST_ARCHIVE"), "optional pinned archive check")
     def test_real_archive_format_and_overlap(self):

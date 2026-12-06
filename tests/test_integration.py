@@ -13,7 +13,7 @@ from evidence_repair.cli import main
 from evidence_repair.experiment import frozen_choices, request, score_all, select_all
 from evidence_repair.gemini import Gemini, Reply
 from evidence_repair.report import write_report
-from evidence_repair.sandbox import DockerSandbox
+from evidence_repair.sandbox import DockerSandbox, IsolationError
 from evidence_repair.settings import Settings
 from evidence_repair.store import Pause, Store
 from evidence_repair.synthetic import FixtureModel, RecordedRunner, fixtures
@@ -118,6 +118,13 @@ class GeminiTransportTests(unittest.TestCase):
 
 
 class IsolationTests(unittest.TestCase):
+    def test_probe_rejects_active_non_loopback_interface(self):
+        runner = object.__new__(DockerSandbox)
+        data = {"uid": 65534, "active_interfaces": ["eth0", "lo"], "no_new_privileges": True}
+        with patch.object(runner, "_run", return_value=(json.dumps(data).encode(), None, 0)):
+            with self.assertRaisesRegex(IsolationError, "probe failed"):
+                runner.probe()
+
     def test_create_arguments_have_no_host_mount_or_environment_forwarding(self):
         runner = object.__new__(DockerSandbox)
         runner.command, runner.image_id, runner.worker = ["docker"], "sha256:image", "worker"

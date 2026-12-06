@@ -1,7 +1,8 @@
 # Walkthrough
 
 This guide starts with a synthetic example you can reproduce on your Mac.
-The real Gemini pilot is paused. The example uses written-in-advance
+The real Gemini pilot is awaiting free-tier confirmation and a local key.
+The example uses written-in-advance
 programs and test outcomes, with zero Gemini requests.
 
 ## Open the demo
@@ -109,7 +110,8 @@ There are currently no measured Gemini results.
    loses an available pass, preserving a request already made, and keeping
    reserved test information out of prompts. The
    [CI workflow](.github/workflows/ci.yml) defines offline jobs and a Docker
-   job. The Docker job is pending.
+   job. The integration test passed on local Docker Desktop. The hosted GitHub
+   workflow is pending its first run.
 
 ## Read a future pilot report
 
