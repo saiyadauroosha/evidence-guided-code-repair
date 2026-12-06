@@ -109,8 +109,9 @@ Measured Gemini results are in [PILOT_RESULTS.md](PILOT_RESULTS.md).
    loses an available pass, preserving a request already made, and keeping
    reserved test information out of prompts. The
    [CI workflow](.github/workflows/ci.yml) defines offline jobs and a Docker
-   job. The integration test passed on local Docker Desktop. The hosted GitHub
-   workflow is pending its first run.
+   job. The integration test passed on local Docker Desktop, and the first
+   [hosted GitHub workflow](https://github.com/saiyadauroosha/evidence-guided-code-repair/actions/runs/47684559763)
+   passed all three jobs.
 
 ## Read the real pilot report
 

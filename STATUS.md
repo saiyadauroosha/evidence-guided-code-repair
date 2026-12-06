@@ -1,6 +1,6 @@
 # Status
 
-**December 6, 2026 · Development pilot complete. GitHub authorization pending.**
+**December 6, 2026 · Development pilot complete and project published.**
 
 ## Completed
 
@@ -15,8 +15,7 @@
   reserved for a later held-out evaluation. Available and reserved cases on the
   development tasks also have disjoint exact inputs.
 - Added offline tests and GitHub Actions jobs for Python 3.10 and 3.13, a Docker
-  smoke test, and full development-data preparation. The workflow is local and
-  awaits its first GitHub run.
+  smoke test, and full development-data preparation.
 - Completed [ARCHITECTURE.md](ARCHITECTURE.md) and [WALKTHROUGH.md](WALKTHROUGH.md).
   Updated the [README](README.md) to distinguish the verified synthetic demo
   from the real Gemini pilot and the held-out evaluation.
@@ -41,7 +40,8 @@
 | Documentation checkpoint | Checked local links and the walkthrough against the saved synthetic report. The offline suite passed again with 20 passes and one Docker skip |
 | Docker verification | `egr doctor`, `egr demo --docker`, and the full suite with archive and Docker checks passed. 24 tests passed with no skips |
 | Gemini pilot | All 20 tasks scored. 120 attempts, zero retries or API errors, and 63,946 reported tokens |
-| GitHub | Verified GitHub CLI 2.106.1 in a temporary folder. `gh auth status` found no login. Publishing awaits browser authorization |
+| GitHub | Published `main` and `v0.1.0` in the [public repository](https://github.com/saiyadauroosha/evidence-guided-code-repair). Verified that all published commit snapshots exclude the local key, benchmark files, and raw runs |
+| Hosted CI | The [first workflow run](https://github.com/saiyadauroosha/evidence-guided-code-repair/actions/runs/47684559763) passed the Python 3.10, Python 3.13, and Docker jobs. The workflow now pins Node 24 actions |
 
 The local demo report is at `runs/synthetic/report/index.html`. Its four cases
 use authored replies and outcomes. In these fixtures the ungated and gated
@@ -64,7 +64,4 @@ evaluation has not run.
 
 ## Remaining work
 
-Complete GitHub browser authorization via
-`/tmp/egr-gh-2.106.1/gh_2.106.1_macOS_arm64/bin/gh auth login --hostname github.com --git-protocol https --web`.
-Then verify authentication, publish the checked local release to the requested
-public repository, and check CI. [GitHub CLI authentication](https://cli.github.com/manual/gh_auth_login)
+The 144-task held-out evaluation and any broader experiments remain unfinished.

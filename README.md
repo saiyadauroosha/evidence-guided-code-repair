@@ -7,8 +7,9 @@ regressions.
 **Current status.** The synthetic demos, Docker isolation probe, and test suite
 passed locally. The Gemini development pilot scored all 20 tasks using 120
 API attempts. The gated Critic–Repairer passed 18/20 tasks and the ungated arm
-passed 15/20. The 144-task held-out evaluation has not run. GitHub publication
-awaits sign-in. [Real pilot results](PILOT_RESULTS.md)
+passed 15/20. The 144-task held-out evaluation has not run.
+[Real pilot results](PILOT_RESULTS.md)
+[Public repository](https://github.com/saiyadauroosha/evidence-guided-code-repair)
 
 Start with the [walkthrough](WALKTHROUGH.md) for a worked example. See
 [architecture](ARCHITECTURE.md) for data and execution boundaries and
