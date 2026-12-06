@@ -52,6 +52,7 @@ def plan(settings):
         "maximum_retry_attempts": settings.attempt_cap - settings.planned,
         "max_total_api_attempts": settings.attempt_cap,
         "min_interval_seconds": settings.min_interval_seconds,
+        "rolling_input_bytes_per_minute": settings.input_bytes_per_minute,
         "rolling_daily_attempt_limit": settings.daily_attempt_limit,
     }
 

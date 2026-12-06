@@ -49,6 +49,9 @@ class Store:
                 CREATE TABLE IF NOT EXISTS scores (task TEXT PRIMARY KEY, value TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS sessions (phase TEXT, started REAL, elapsed REAL);
             """)
+            columns = {row["name"] for row in self.db.execute("PRAGMA table_info(attempts)")}
+            if "input_bytes" not in columns:
+                self.db.execute("ALTER TABLE attempts ADD COLUMN input_bytes INTEGER NOT NULL DEFAULT 0")
             self.db.execute("UPDATE attempts SET error = 'interrupted' WHERE elapsed IS NULL AND error IS NULL")
             self.db.commit()
         except BaseException:
@@ -92,7 +95,7 @@ class Store:
         return self.db.execute("SELECT * FROM attempts WHERE task = ? AND stage = ? ORDER BY id",
                                (task, stage)).fetchall()
 
-    def reserve(self, task, stage, settings):
+    def reserve(self, task, stage, settings, input_bytes=0):
         if stage not in STAGES:
             raise ValueError("Unknown request stage")
         totals = self.db.execute("SELECT count(*), max(started) FROM attempts").fetchone()
@@ -117,8 +120,23 @@ class Store:
             raise Pause(f"The local rolling daily attempt limit has been reached. Retry in {int(delay) + 1} seconds")
         if last and last + settings.min_interval_seconds > now:
             time.sleep(last + settings.min_interval_seconds - now)
-        cursor = self.db.execute("INSERT INTO attempts (task, stage, started) VALUES (?, ?, ?)",
-                                 (task, stage, time.time()))
+        if input_bytes > settings.input_bytes_per_minute:
+            raise Pause("A single request exceeds the local input-byte budget")
+        now = time.time()
+        recent_inputs = self.db.execute(
+            "SELECT started, input_bytes FROM attempts WHERE started > ? ORDER BY started", (now - 60,)
+        ).fetchall()
+        budget = settings.input_bytes_per_minute
+        used = sum(row["input_bytes"] for row in recent_inputs)
+        for row in recent_inputs:
+            if used + input_bytes <= budget:
+                break
+            used -= row["input_bytes"]
+            until = row["started"] + 60
+            if used + input_bytes <= budget:
+                time.sleep(max(0, until - time.time()))
+        cursor = self.db.execute("INSERT INTO attempts (task, stage, started, input_bytes) VALUES (?, ?, ?, ?)",
+                                 (task, stage, time.time(), input_bytes))
         self.db.commit()  # Count the attempt before touching the network.
         return cursor.lastrowid
 
@@ -161,6 +179,6 @@ class Store:
         return {row["task"]: json.loads(row["value"]) for row in self.db.execute(f"SELECT * FROM {table}")}
 
     def public_attempts(self):
-        rows = self.db.execute("""SELECT id, task, stage, started, elapsed, error, http_status, usage,
+        rows = self.db.execute("""SELECT id, task, stage, started, elapsed, error, http_status, usage, input_bytes,
                                   model_version, finish_reason FROM attempts ORDER BY id""")
         return [dict(row, usage=json.loads(row["usage"]) if row["usage"] else {}) for row in rows]

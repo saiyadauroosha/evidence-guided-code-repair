@@ -3,7 +3,7 @@
 import time
 
 from .benchmark import case_status, digest, encoded
-from .gemini import PAUSING, RETRYABLE
+from .gemini import PAUSING, RETRYABLE, request_payload
 from .protocol import choose_resample, extract_code, feedback_for, gate, prompt_for
 from .settings import METHOD_STAGES, STAGES
 from .store import Pause
@@ -20,7 +20,7 @@ def request(store, model, settings, task, stage, prompt):
         if last["error"] not in RETRYABLE or len(attempts) >= 2:
             return None
     while True:
-        key = store.reserve(task, stage, settings)
+        key = store.reserve(task, stage, settings, len(request_payload(prompt, settings)) + 512)
         if key is None:
             return None
         reply = store.finish(key, model.generate(prompt, task=task, stage=stage))

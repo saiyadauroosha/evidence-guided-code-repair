@@ -5,9 +5,10 @@ measures whether a test-based acceptance rule retains useful patches and avoids
 regressions.
 
 **Current status.** The synthetic demos, Docker isolation probe, and test suite
-passed locally. The 20 development tasks are prepared. The Gemini pilot is
-awaiting free-tier confirmation and a local key and has made zero API attempts.
-The held-out evaluation and GitHub publication are pending.
+passed locally. The Gemini development pilot scored all 20 tasks using 120
+API attempts. The gated Critic–Repairer passed 18/20 tasks and the ungated arm
+passed 15/20. The 144-task held-out evaluation has not run. GitHub publication
+awaits sign-in. [Real pilot results](PILOT_RESULTS.md)
 
 Start with the [walkthrough](WALKTHROUGH.md) for a worked example. See
 [architecture](ARCHITECTURE.md) for data and execution boundaries and
@@ -72,11 +73,11 @@ The HumanEval+ release uses the [Apache 2.0 license](https://github.com/evalplus
 OpenAI's original [HumanEval repository uses MIT](https://github.com/openai/human-eval/blob/master/LICENSE).
 Benchmark data and local run files are excluded from Git. Codex assisted with
 research, implementation, tests, and documentation. The synthetic cases were
-written for this project. No Gemini study results are reported.
+written for this project. The separate [pilot results](PILOT_RESULTS.md) were measured with Gemini.
 
-## Future development pilot
+## Development pilot commands
 
-The steps below reproduce local preparation or start the pilot once authorized.
+The steps below document how the completed pilot was run.
 The reserved-case scores from a pilot will describe the development tasks.
 The held-out evaluation uses the 144 separate task IDs.
 
@@ -98,9 +99,13 @@ sandbox used by the pilot and still makes zero Gemini requests. If the dataset
 download is blocked, download the pinned release asset and use
 `egr prepare --archive /path/to/HumanEvalPlus.jsonl.gz`.
 
-After confirming the project and exact model are on the free tier in Google AI
-Studio, enter the model ID and per-project request limits in `configs/pilot.json`.
-Copy `.env.example` to `.env`, run `chmod 600 .env`, and enter the local
+The pilot configuration uses `gemini-3.1-flash-lite` for the confirmed
+free-tier project. The configured five-second spacing and rolling input
+estimate leave headroom beneath the project's 15 RPM and 250,000 input TPM.
+The pilot's 150-attempt cap is lower than the confirmed limit of 500 RPD.
+
+A new live run requires a confirmed free-tier project and exact model in
+Google AI Studio. Keep the existing `runs/pilot` ledger for this study. Copy `.env.example` to `.env`, run `chmod 600 .env`, and enter the local
 `GEMINI_API_KEY` value in the file. Keep the key out of the terminal command,
 chat, and Git.
 

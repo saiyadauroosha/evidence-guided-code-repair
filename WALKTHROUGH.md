@@ -1,8 +1,7 @@
 # Walkthrough
 
 This guide starts with a synthetic example you can reproduce on your Mac.
-The real Gemini pilot is awaiting free-tier confirmation and a local key.
-The example uses written-in-advance
+The separate [real Gemini pilot](PILOT_RESULTS.md) is complete. The example uses written-in-advance
 programs and test outcomes, with zero Gemini requests.
 
 ## Open the demo
@@ -70,13 +69,13 @@ part of the specification.
 The other examples show a useful patch and two regressions the gate blocks.
 In this set of four fixtures, the ungated Critic–Repairer passes 1/4 tasks and
 the gated version passes 3/4. Those numbers describe the authored examples.
-There are currently no measured Gemini results.
+Measured Gemini results are in [PILOT_RESULTS.md](PILOT_RESULTS.md).
 
 ## How the pieces fit
 
 1. **CLI and settings.** `cli.py` translates commands like `demo` or
    `plan` into actions. `settings.py` checks values such as task count,
-   request limits, and model ID. `configs/pilot.json` holds the future pilot
+   request limits, and model ID. `configs/pilot.json` holds the pilot
    settings without credentials. `.env.example` shows the one key name a
    future run will read from your ignored local `.env`.
 2. **Benchmark.** `benchmark.py` pins the dataset and prepares expected outputs.
@@ -86,7 +85,7 @@ There are currently no measured Gemini results.
    [split file](configs/humanevalplus-split.json) separately identifies which
    tasks are development tasks. A development task can have reserved cases
    while still belonging to the development split.
-3. **Model and protocol.** `gemini.py` handles the future HTTPS calls.
+3. **Model and protocol.** `gemini.py` handles the HTTPS calls.
    `protocol.py` builds the prompts and implements the gate. For each task,
    one initial solution feeds both repair workflows. Self-repair gets a
    single chance to revise using test feedback. Critic–Repairer first asks
@@ -113,7 +112,7 @@ There are currently no measured Gemini results.
    job. The integration test passed on local Docker Desktop. The hosted GitHub
    workflow is pending its first run.
 
-## Read a future pilot report
+## Read the real pilot report
 
 Compare the gated and ungated Critic–Repairer rows first. These rows isolate
 the effect of the gate on the same set of proposals. Compare each method to
@@ -125,8 +124,8 @@ The global API count records physical requests, including failures and
 retries. Per-method counts can attribute the same initial request to multiple
 rows. API response time measures time spent on requests. Recorded elapsed
 time also includes experiment activity such as waiting between requests and
-running tests. A real report from this plan would be a small development
-pilot, even though its final scores use reserved cases.
+running tests. The measured results describe a small development pilot, even though its
+final scores use reserved cases. The 144-task held-out evaluation has not run.
 
 For the exact data boundaries and recovery behavior, see
 [ARCHITECTURE.md](ARCHITECTURE.md). For work completed and remaining, see

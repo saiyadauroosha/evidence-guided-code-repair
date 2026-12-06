@@ -44,6 +44,21 @@ def totals(attempts):
     }
 
 
+def rolling_peaks(attempts):
+    """Peak usage in a trailing minute, measured at each attempt's start."""
+    result = {"attempts": 0, "reported_input_tokens": 0, "estimated_input_bytes": 0}
+    for attempt in attempts:
+        window = [row for row in attempts if 0 <= attempt["started"] - row["started"] < 60]
+        result["attempts"] = max(result["attempts"], len(window))
+        result["reported_input_tokens"] = max(
+            result["reported_input_tokens"], sum(row["usage"].get("promptTokenCount", 0) for row in window),
+        )
+        result["estimated_input_bytes"] = max(
+            result["estimated_input_bytes"], sum(row["input_bytes"] for row in window),
+        )
+    return result
+
+
 def method_summary(method, baseline, amounts, attributable):
     observed = [result for result in amounts if result is not None]
     pairs = [(before, after) for before, after in zip(baseline, amounts) if before and after]
@@ -93,6 +108,8 @@ def summarize(store):
         for method, stages in METHOD_STAGES.items()
     }
     gate_outcomes = Counter()
+    gate_comparison = {"paired_tasks": 0, "gated_pass_ungated_fail": 0,
+                       "ungated_pass_gated_fail": 0, "same_pass_outcome": 0}
     for task, record in selections.items():
         decision = record["gate"]
         gate_outcomes["accepted" if decision["accepted"] else "kept_initial_or_unavailable"] += 1
@@ -100,6 +117,15 @@ def summarize(store):
             continue
         scored = scores[task]["methods"]
         initial, proposal = scored["initial"], scored["critic_ungated"]
+        gated = scored["critic_gated"]
+        if proposal is not None and gated is not None:
+            gate_comparison["paired_tasks"] += 1
+            if passed(gated) and not passed(proposal):
+                gate_comparison["gated_pass_ungated_fail"] += 1
+            elif passed(proposal) and not passed(gated):
+                gate_comparison["ungated_pass_gated_fail"] += 1
+            else:
+                gate_comparison["same_pass_outcome"] += 1
         if initial is None or proposal is None:
             continue
         if passed(initial) != passed(proposal):
@@ -117,10 +143,11 @@ def summarize(store):
         "tasks_final_scored": len(scores),
         "methods": methods,
         "gate": dict(gate_outcomes),
+        "gate_comparison": gate_comparison,
         "gate_reasons": dict(Counter(row["gate"]["reason"] for row in selections.values())),
         "available_suite_errors": dict(Counter(row["error"] for row in available_runs if row["error"])),
         "available_case_execution_errors": sum(row["statuses"].count("execution_error") for row in available_runs),
-        "api": totals(real_attempts),
+        "api": {**totals(real_attempts), "rolling_minute_peaks": rolling_peaks(real_attempts)},
         "scripted_requests": len(attempts) if synthetic else 0,
         "timing": {
             "recorded_elapsed_seconds": sum(row["elapsed"] for row in closed_sessions),
@@ -145,6 +172,7 @@ def format_html(store, report):
     api = report["api"]
     timing = report["timing"]
     gate = report["gate"]
+    comparison = report["gate_comparison"]
     methods = report["methods"]
     chart_rows, change_rows, table_rows = [], [], []
     max_change = max(1, *(max(stat["successful_repairs"], stat["harmful_changes"]) for stat in methods.values()))
@@ -214,7 +242,10 @@ details{{padding:.75rem 0;border-bottom:1px solid #dfebe1}}summary{{cursor:point
 <p>{script_note}</p></header>
 <section><h2>Tasks passing every reserved case</h2><ul>{''.join(chart_rows)}</ul></section>
 <section><h2>Gains and losses against the initial solution</h2><p>Task-level pass transitions on paired, scored outputs.</p><ul>{''.join(change_rows)}</ul></section>
-<section><h2>Gate decisions</h2><p>{gate_note}</p></section>
+<section><h2>Gate decisions</h2><p>{gate_note}</p>
+<p>On {comparison["paired_tasks"]} scored pairs, only the gated arm passed
+{comparison["gated_pass_ungated_fail"]} tasks and only the ungated arm passed
+{comparison["ungated_pass_gated_fail"]} tasks.</p></section>
 <section><h2>Coverage and cost</h2><p>Method-level usage includes shared stages. Global usage appears above.</p>
 <table><thead><tr><th>Method</th><th>Scored</th><th>Paired</th><th>Any case lost</th><th>Case errors</th>
 <th>API attempts</th><th>Reported tokens</th><th>API seconds</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></section>

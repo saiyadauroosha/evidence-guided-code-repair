@@ -116,8 +116,13 @@ The controller commits an attempt before opening the connection. Failed
 requests, retries, and interrupted attempts consume slots. First attempts
 have reserved capacity within the cap, with at most one retry at a stage.
 Requests are serial, with local pacing, a rolling daily limit, and a persisted
-cooldown on rate-limit responses. The run directory must be kept for the cap
-and checkpoints to survive a restart.
+cooldown on rate-limit responses. The development pilot spaces requests by at
+least five seconds and allows 150 total attempts. A rolling estimator budgets
+the serialized input's byte length plus overhead before sending, with
+240,000 bytes per minute as headroom against the project's 250,000 input
+tokens per minute. The report records observed provider input tokens
+separately. The run directory must be kept for the cap and checkpoints to
+survive a restart.
 
 ## Reading results
 
@@ -128,6 +133,8 @@ repair is a task-level transition from initial fail to final pass. A harmful
 change is the reverse. The report also counts tasks that lost any reserved
 case, which can reveal damage even when both candidate versions fail the task.
 Paired counts exclude missing outputs and report their own denominators.
+The gate comparison also gives paired counts directly between the gated and
+ungated arms.
 
 API response duration covers timed requests. Recorded elapsed time covers
 completed selection and scoring sessions including local work and pacing.

@@ -27,6 +27,7 @@ class Settings:
     attempt_cap: int = ATTEMPT_LIMIT
     min_interval_seconds: float = 15.0
     daily_attempt_limit: int = ATTEMPT_LIMIT
+    input_bytes_per_minute: int = 240000
     api_timeout_seconds: float = 60.0
     suite_timeout_seconds: float = 15.0
     temperature: float = 0.4
@@ -42,6 +43,7 @@ class Settings:
         for name, low, high in (
             ("task_count", 1, TASK_LIMIT), ("attempt_cap", 1, ATTEMPT_LIMIT),
             ("daily_attempt_limit", 1, ATTEMPT_LIMIT), ("max_output_tokens", 128, 8192),
+            ("input_bytes_per_minute", 1000, 240000),
         ):
             value = getattr(settings, name)
             if type(value) is not int or not low <= value <= high:
@@ -79,6 +81,6 @@ def local_key(path: Path):
         raise ValueError("Set local credential file permissions with chmod 600 .env")
     keys = [line.split("=", 1)[1].strip() for line in path.read_text().splitlines()
             if line.startswith("GEMINI_API_KEY=")]
-    if len(keys) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]{20,200}", keys[0]):
+    if len(keys) != 1 or not re.fullmatch(r"(?:AQ\.)?[A-Za-z0-9_-]{20,200}", keys[0]):
         raise ValueError("Set one literal GEMINI_API_KEY assignment in the local .env")
     return keys[0]

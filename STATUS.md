@@ -1,6 +1,6 @@
 # Status
 
-**December 6, 2026 · Local release verified. Gemini and GitHub access pending.**
+**December 6, 2026 · Development pilot complete. GitHub authorization pending.**
 
 ## Completed
 
@@ -19,7 +19,7 @@
   awaits its first GitHub run.
 - Completed [ARCHITECTURE.md](ARCHITECTURE.md) and [WALKTHROUGH.md](WALKTHROUGH.md).
   Updated the [README](README.md) to distinguish the verified synthetic demo
-  from the future Gemini pilot and the held-out evaluation.
+  from the real Gemini pilot and the held-out evaluation.
 - Pulled the exact README image and verified container Python 3.12.16. Docker
   Desktop creates some inactive tunnel interfaces in its isolated namespace.
   The probe now checks that loopback is the only interface up and continues
@@ -39,8 +39,8 @@
 | Test suite on both versions, including the real archive checks | 20 passed and 1 Docker integration test skipped per interpreter |
 | Installed CLI | Ran `egr plan`, `egr demo`, repeated the demo to verify resumption, and regenerated its report |
 | Documentation checkpoint | Checked local links and the walkthrough against the saved synthetic report. The offline suite passed again with 20 passes and one Docker skip |
-| Docker verification | `egr doctor`, `egr demo --docker`, and the full suite with archive and Docker checks passed. 23 tests passed with no skips |
-| Gemini | Zero API attempts and zero model-generated results |
+| Docker verification | `egr doctor`, `egr demo --docker`, and the full suite with archive and Docker checks passed. 24 tests passed with no skips |
+| Gemini pilot | All 20 tasks scored. 120 attempts, zero retries or API errors, and 63,946 reported tokens |
 | GitHub | Verified GitHub CLI 2.106.1 in a temporary folder. `gh auth status` found no login. Publishing awaits browser authorization |
 
 The local demo report is at `runs/synthetic/report/index.html`. Its four cases
@@ -53,17 +53,18 @@ The [Docker synthetic demo](runs/synthetic-docker/report/index.html) ran the
 authored fixture programs inside containers and used zero Gemini requests.
 The prepared data and demo output are stored locally and ignored by Git.
 
+## Real development pilot
+
+The free-tier `gemini-3.1-flash-lite` pilot is complete. The configured key was
+available with mode 600, ignored by Git, and absent from all exported reports.
+The three observed API limits were respected. No billing was enabled. See
+[PILOT_RESULTS.md](PILOT_RESULTS.md) for results, timings, and interpretation.
+The local HTML report is `runs/pilot/report/index.html`. The 144-task held-out
+evaluation has not run.
+
 ## Remaining work
 
-1. Wait for explicit confirmation of the free-tier project and exact model ID.
-   Set it in `configs/pilot.json` and use the ignored local `.env` with mode
-   600. Verify the request plan against project quotas before starting the
-   bounded development pilot. Save its real report and leave the held-out
-   evaluation unfinished.
-2. Complete GitHub browser authorization via
-   `/tmp/egr-gh-2.106.1/gh_2.106.1_macOS_arm64/bin/gh auth login --hostname github.com --git-protocol https --web`.
-   Then verify authentication, publish the checked local release to the
-   requested public repository, and check CI.
-   [GitHub CLI authentication](https://cli.github.com/manual/gh_auth_login)
-
-Optional interface work is deferred.
+Complete GitHub browser authorization via
+`/tmp/egr-gh-2.106.1/gh_2.106.1_macOS_arm64/bin/gh auth login --hostname github.com --git-protocol https --web`.
+Then verify authentication, publish the checked local release to the requested
+public repository, and check CI. [GitHub CLI authentication](https://cli.github.com/manual/gh_auth_login)

@@ -61,6 +61,12 @@ def safe_label(value):
     return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", value) else None
 
 
+def request_payload(prompt, settings):
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": settings.generation}
+    return json.dumps(body, ensure_ascii=True).encode()
+
+
 class Gemini:
     def __init__(self, settings, key):
         self.settings, self.key = settings, key
@@ -68,9 +74,7 @@ class Gemini:
         self.url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.model_id}:generateContent"
 
     def generate(self, prompt, *, task, stage):
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": self.settings.generation}
-        request = Request(self.url, data=json.dumps(body).encode(),
+        request = Request(self.url, data=request_payload(prompt, self.settings),
                           headers={"Content-Type": "application/json", "x-goog-api-key": self.key})
         start = time.monotonic()
         try:

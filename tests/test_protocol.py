@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from evidence_repair.benchmark import (
     DEVELOPMENT_IDS, EVALUATION_IDS, archive_rows, case_status, distinct_cases, materialize, unpack,
@@ -150,6 +150,16 @@ class LedgerTests(unittest.TestCase):
                 with Store(Path(folder)):
                     self.fail("opened a locked run")
 
+    def test_input_pacing_uses_attempts_across_resume(self):
+        settings = replace(Settings(), input_bytes_per_minute=1000, min_interval_seconds=0)
+        with tempfile.TemporaryDirectory() as folder:
+            with Store(Path(folder), create=True) as store:
+                store.reserve("a", "initial", settings, 600)
+            with Store(Path(folder)) as store, patch("evidence_repair.store.time.sleep") as sleep:
+                store.reserve("a", "self_repair", settings, 500)
+                self.assertGreater(sleep.call_args.args[0], 59)
+                self.assertEqual([row["input_bytes"] for row in store.public_attempts()], [600, 500])
+
     def test_config_bounds_and_secret_file_permissions(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "config.json")
@@ -165,3 +175,5 @@ class LedgerTests(unittest.TestCase):
                 local_key(secret)
             secret.chmod(0o600)
             self.assertEqual(local_key(secret), "x" * 22)
+            secret.write_text("GEMINI_API_KEY=AQ." + "x" * 22)
+            self.assertEqual(local_key(secret), "AQ." + "x" * 22)

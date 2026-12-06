@@ -51,6 +51,10 @@ class WorkflowIntegrationTests(unittest.TestCase):
             self.assertEqual(summary["gate"]["rejected_harmful"], 2)
             self.assertEqual(summary["gate"]["accepted_harmful"], 1)
             self.assertEqual(summary["gate"]["accepted_useful"], 1)
+            self.assertEqual(summary["gate_comparison"], {
+                "paired_tasks": 4, "gated_pass_ungated_fail": 2,
+                "ungated_pass_gated_fail": 0, "same_pass_outcome": 2,
+            })
             self.assertEqual(summary["methods"]["critic_ungated"]["tasks_passed"], 1)
             self.assertEqual(summary["methods"]["critic_gated"]["tasks_passed"], 3)
             self.assertEqual(summary["methods"]["independent_resample"]["tasks_passed"], 4)
