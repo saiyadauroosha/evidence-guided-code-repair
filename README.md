@@ -2,8 +2,16 @@
 
 Can an AI fix a Python program without making it worse? This paired experiment
 measures whether a test-based acceptance rule retains useful patches and avoids
-regressions. The current checkpoint includes a synthetic demo and an unrun Gemini
-development pilot. See [STATUS.md](STATUS.md) for verification and remaining work.
+regressions.
+
+**Current status.** The synthetic demo and offline tests have been verified.
+Docker verification is pending because the Docker CLI is unavailable on the
+development Mac. The Gemini pilot has made zero API attempts. The held-out
+evaluation and GitHub publication are pending.
+
+Start with the [walkthrough](WALKTHROUGH.md) for a worked example. See
+[architecture](ARCHITECTURE.md) for data and execution boundaries and
+[status](STATUS.md) for verification and remaining work.
 
 ## Run the offline demo
 
@@ -20,8 +28,9 @@ open runs/synthetic/report/index.html
 ```
 
 Installation may download the pinned build dependency. The installed package
-has no third-party runtime dependencies. The demo uses hand-authored replies and
-outcomes and makes zero Gemini requests. It produces an HTML report with charts
+has no third-party runtime dependencies. The default demo uses hand-authored
+replies and outcomes without Docker. It makes zero Gemini requests. Its
+results describe the fixtures. It produces an HTML report with charts
 and examples, a JSON summary, a CSV comparison, and a redacted JSONL attempt log.
 Use `egr report --run-dir runs/synthetic` to rebuild them.
 
@@ -63,7 +72,11 @@ Benchmark data and local run files are excluded from Git. Codex assisted with
 research, implementation, tests, and documentation. The synthetic cases were
 written for this project. No Gemini study results are reported.
 
-## Pilot setup
+## Future development pilot
+
+The steps below are for when the pilot resumes. The pilot is currently paused.
+The reserved-case scores from a pilot will describe the development tasks.
+The held-out evaluation uses the 144 separate task IDs.
 
 Use a running local Docker daemon. Pull the pinned Linux Python image and run
 the isolation probe before preparing the benchmark.
@@ -76,8 +89,9 @@ egr prepare
 ```
 
 The optional Docker demo runs the authored fixture sources inside the same
-sandbox used by the pilot. If the dataset download is blocked, download the
-pinned release asset and use `egr prepare --archive /path/to/HumanEvalPlus.jsonl.gz`.
+sandbox used by the pilot and still makes zero Gemini requests. If the dataset
+download is blocked, download the pinned release asset and use
+`egr prepare --archive /path/to/HumanEvalPlus.jsonl.gz`.
 
 After confirming the project and exact model are on the free tier in Google AI
 Studio, enter the model ID and per-project request limits in `configs/pilot.json`.

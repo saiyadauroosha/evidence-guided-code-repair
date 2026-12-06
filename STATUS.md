@@ -1,6 +1,6 @@
 # Status
 
-**December 6, 2026 · Paused at the offline checkpoint.**
+**December 6, 2026 · Paused after the documentation checkpoint.**
 
 ## Completed
 
@@ -17,6 +17,10 @@
 - Added offline tests and GitHub Actions jobs for Python 3.10 and 3.13, a Docker
   smoke test, and full development-data preparation. The workflow is local and
   awaits its first GitHub run.
+- Completed [ARCHITECTURE.md](ARCHITECTURE.md) and [WALKTHROUGH.md](WALKTHROUGH.md).
+  Updated the [README](README.md) to distinguish the verified synthetic demo
+  from the future Gemini pilot and the held-out evaluation. The implementation,
+  test code, and experiment settings are unchanged from the offline checkpoint.
 
 ## Verified locally
 
@@ -25,6 +29,7 @@
 | Fresh virtual environments on Python 3.10 and 3.13 | Installed the package from the checkout with a verified, cached build wheel and network disabled |
 | Test suite on both versions, including the real archive checks | 20 passed and 1 Docker integration test skipped per interpreter |
 | Installed CLI | Ran `egr plan`, `egr demo`, repeated the demo to verify resumption, and regenerated its report |
+| Documentation checkpoint | Checked local links and the walkthrough against the saved synthetic report. The offline suite passed again with 20 passes and one Docker skip |
 | Docker probe | The Docker CLI is absent on this Mac |
 | Gemini | Zero API attempts and zero model-generated results |
 | GitHub | No available CLI login or stored GitHub HTTPS credential was found. Publishing is deferred |
@@ -41,23 +46,12 @@ and illustrate how an acceptance rule can still admit harm.
    listed in the README, then run `egr doctor`, the Docker demo, and the Docker
    integration test. Run `egr prepare` to exercise both suites for all 20
    development tasks. [Docker Desktop installation](https://docs.docker.com/desktop/setup/install/mac-install/)
-2. Finish `ARCHITECTURE.md` and the beginner-friendly `WALKTHROUGH.md`, including
-   the verified setup, data boundaries, study limitations, and related work.
-   Chen et al. use execution evidence for self-debugging. Olausson et al. compare
-   repair with independent sampling under inference budgets. Kim studies
-   one-round paired refinement, correctness regressions, and candidate retention
-   using diagnostic results. This project tests a gate that preserves individual
-   visible passes and requires an improvement on the same already-generated
-   Critic–Repairer proposal. That is a study comparison, with no novelty claim.
-   [Chen et al.](https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html)
-   [Olausson et al.](https://arxiv.org/abs/2306.09896)
-   [Kim](https://doi.org/10.3390/ai7090353)
-3. Wait for explicit confirmation of the free-tier project and exact model ID.
+2. Wait for explicit confirmation of the free-tier project and exact model ID.
    Set it in `configs/pilot.json` and use the ignored local `.env` with mode
    600. Verify the request plan against project quotas before starting the
    bounded development pilot. Save its real report and leave the held-out
    evaluation unfinished.
-4. When publishing resumes, install GitHub CLI and run
+3. When publishing resumes, install GitHub CLI and run
    `gh auth login --hostname github.com --git-protocol https --web`, then verify
    with `gh auth status`. Publish the checked local release to the requested
    public repository and confirm CI. [GitHub CLI authentication](https://cli.github.com/manual/gh_auth_login)
